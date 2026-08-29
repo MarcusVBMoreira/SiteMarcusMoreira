@@ -1,0 +1,10 @@
+# A raiz do projeto não deve ser servida pela web.
+# Na Hostinger ela fica fora do public_html; no XAMPP isto bloqueia o acesso
+# direto a config.php, database.sql, .git/ etc.
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order deny,allow
+  Deny from all
+</IfModule>

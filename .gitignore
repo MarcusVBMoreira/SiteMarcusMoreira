@@ -1,0 +1,21 @@
+# --- Configuração com segredos (NUNCA versionar) ---
+/config.php
+/public_html/inc/config.local.php
+
+# --- Estado gerado em runtime ---
+/storage/
+*.log
+
+# --- Uploads / mídia enviada pelo painel ---
+/public_html/uploads/
+
+# --- Ferramentas de editor / SO ---
+/.claude/
+/.vscode/
+/.idea/
+.DS_Store
+Thumbs.db
+
+# --- Dependências (caso venham a existir) ---
+/node_modules/
+/vendor/
