@@ -2,15 +2,29 @@
 /**
  * Bootstrap compartilhado — carregado pelo site público e pelo painel admin.
  *
- *   public_html/index.php        →  require __DIR__ . '/inc/bootstrap.php';
- *   public_html/admin/*.php      →  require __DIR__ . '/../inc/bootstrap.php';
+ *   index.php        →  require __DIR__ . '/inc/bootstrap.php';
+ *   admin/*.php      →  require __DIR__ . '/../inc/bootstrap.php';
  *
  * Responsável por: carregar o config.php, definir conexão (db()), tratar
  * erros conforme o ambiente, mandar headers de segurança, sessão endurecida,
  * CSRF e limite de tentativas de login.
  */
 
-require_once __DIR__ . '/../../config.php';
+// Procura o config.php: primeiro um nível acima do site (produção, fora da
+// web); depois na raiz do site (prático no XAMPP local).
+$configEncontrado = false;
+foreach ([__DIR__ . '/../../config.php', __DIR__ . '/../config.php'] as $caminhoConfig) {
+    if (is_file($caminhoConfig)) {
+        require_once $caminhoConfig;
+        $configEncontrado = true;
+        break;
+    }
+}
+if (!$configEncontrado) {
+    http_response_code(500);
+    exit('Configuração ausente: crie o config.php a partir de deploy/config.example.php.');
+}
+unset($configEncontrado, $caminhoConfig);
 
 // --- Padrões caso o config.php seja antigo ---------------------------------
 if (!defined('APP_ENV'))     define('APP_ENV', 'producao');

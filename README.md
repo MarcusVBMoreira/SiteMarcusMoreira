@@ -1,31 +1,37 @@
 # Portfólio — marcusmoreira.com.br
 
-Site público + painel administrativo simples (PHP 8 + MySQL) para gerenciar os
-projetos que aparecem no site.
+Site público + painel administrativo (PHP 8 + MySQL) para gerenciar os projetos
+que aparecem no site.
 
 ## Estrutura
 
+O conteúdo do repositório **é** o conteúdo do `public_html`:
+
 ```
-config.example.php          → modelo do config.php (fica FORA do public_html)
-database.sql                → cria as tabelas no MySQL
-.htaccess                   → bloqueia acesso web à raiz do projeto
-public_html/                → tudo aqui vai para o public_html da Hostinger
-  index.php                  → site público
-  .htaccess                  → regras da raiz pública
-  assets/style.css
-  inc/
-    bootstrap.php             → conexão, sessão, CSRF, headers, anti força bruta
-    .htaccess                 → nega acesso direto
-  admin/                     → painel (marcusmoreira.com.br/admin)
-    .htaccess                 → noindex
-    login.php / logout.php / auth.php
-    dashboard.php / formulario.php
-    salvar.php / deletar.php / toggle.php
-    gerar-senha.php           → só funciona em localhost; apague depois de usar
+index.php                → site público
+.htaccess                → regras do site (bloqueia .git, config.php, dumps...)
+assets/  style.css  foto.jpeg
+inc/
+  bootstrap.php           → conexão, sessão, CSRF, headers, anti força bruta
+  .htaccess               → nega acesso direto
+admin/                   → painel  (marcusmoreira.com.br/admin)
+  .htaccess               → noindex
+  login.php  logout.php  auth.php
+  dashboard.php  formulario.php
+  salvar.php  deletar.php  toggle.php
+  gerar-senha.php          → só funciona em localhost; apague depois de usar
+deploy/                  → NÃO é servido pela web
+  config.example.php       → modelo do config.php
+  database.sql             → cria as tabelas
 ```
 
-`config.php` **nunca** é versionado (está no `.gitignore`). Ele guarda a senha do
-banco e o hash da senha de login.
+O `bootstrap.php` procura o `config.php` em dois lugares, nesta ordem:
+
+1. **um nível acima** da raiz do site — usado em produção (fica fora da web);
+2. **na raiz** do site — prático no XAMPP local.
+
+O `config.php` nunca é versionado (`.gitignore`), porque guarda a senha do banco
+e o hash da senha de login.
 
 ## Rodando localmente (XAMPP)
 
@@ -33,83 +39,88 @@ banco e o hash da senha de login.
 2. Crie o banco e importe o schema:
    ```
    C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE sitemarcusm CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-   C:\xampp\mysql\bin\mysql.exe -u root sitemarcusm < database.sql
+   C:\xampp\mysql\bin\mysql.exe -u root sitemarcusm < deploy/database.sql
    ```
-3. O `config.php` local já vem pronto neste repositório de trabalho apontando
-   para o banco `sitemarcusm` (usuário `root`, sem senha). Se precisar recriar,
-   copie o `config.example.php` e ajuste `APP_ENV` para `local` e `FORCE_HTTPS`
-   para `false`.
+3. O `config.php` local já vem neste diretório de trabalho, apontando para o
+   banco `sitemarcusm` (`root`, sem senha) com `APP_ENV = local`.
 4. Acesse:
-   - Site: `http://localhost/SiteMarcusMoreira/public_html/`
-   - Painel: `http://localhost/SiteMarcusMoreira/public_html/admin/login.php`
-     (login de desenvolvimento: **marcus / admin123**)
+   - Site: `http://localhost/SiteMarcusMoreira/`
+   - Painel: `http://localhost/SiteMarcusMoreira/admin/login.php`
+     (login de desenvolvimento: **MarcusMoreira / @Mariana01**)
 
-## Passo a passo na Hostinger (hPanel)
+## Deploy na Hostinger (Git automático)
 
-### 1. Criar o banco de dados
-1. hPanel → **Bancos de Dados** → **Bancos de Dados MySQL**.
-2. Crie um banco (ex: `u000_portfolio`) e um usuário com senha. Anote nome do
-   banco, usuário e senha.
-3. Abra o **phpMyAdmin** desse banco e importe o `database.sql` (aba "Importar").
+### 1. Banco de dados
+1. hPanel → **Bancos de Dados → Bancos de Dados MySQL**. Crie um banco e um
+   usuário; anote nome do banco, usuário e senha.
+2. **phpMyAdmin** desse banco → aba **Importar** → envie o `deploy/database.sql`.
 
-### 2. Preparar o config.php
-1. Copie `config.example.php` para `config.php`.
-2. Deixe `APP_ENV` como `'producao'` e `FORCE_HTTPS` como `true`.
-3. Preencha `DB_HOST` (geralmente `localhost`), `DB_NAME`, `DB_USER`, `DB_PASS`.
-4. Defina `ADMIN_USER`. O `ADMIN_PASS_HASH` você gera no passo 4.
+### 2. Conectar o repositório
+1. hPanel → **Avançado → GIT**.
+2. Repositório: a URL do seu GitHub. Branch: `main`. Diretório: **`public_html`**.
+3. Salve. A partir daí, cada `git push` no GitHub pode ser publicado pelo botão
+   **Deploy** (ou por webhook automático, se você configurar).
 
-### 3. Enviar os arquivos (Gerenciador de Arquivos ou FTP)
+Isso coloca `index.php`, `assets/`, `admin/`, `inc/` direto na raiz do site —
+sem pasta aninhada.
 
-```
-/home/SEU_USUARIO/
-  config.php                    ← aqui, FORA do public_html
-/home/SEU_USUARIO/public_html/
-  index.php
-  .htaccess
-  assets/
-  inc/
-  admin/
-```
+### 3. Criar o config.php (uma única vez)
+No **Gerenciador de Arquivos**, suba um nível **acima** do `public_html`
+(a raiz da conta, algo como `/home/uXXXXXX/`) e crie ali o `config.php`,
+usando o `deploy/config.example.php` como base:
 
-O conteúdo da pasta `public_html/` deste projeto vai **dentro** do `public_html`
-da Hostinger. O `config.php` vai **um nível acima**, na raiz da conta — assim
-nunca fica acessível pelo navegador.
+```php
+<?php
+define('APP_ENV', 'producao');
+define('FORCE_HTTPS', true);
 
-### 4. Gerar a senha de login
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'uXXXXXX_portfolio');
+define('DB_USER', 'uXXXXXX_admin');
+define('DB_PASS', 'a_senha_do_banco');
 
-Preferencial, pelo terminal SSH da Hostinger (ou no seu PC com PHP):
-
-```
-php -r "echo password_hash('SUA_SENHA_AQUI', PASSWORD_DEFAULT), PHP_EOL;"
+define('ADMIN_USER', 'MarcusMoreira');
+define('ADMIN_PASS_HASH', 'COLE_O_HASH_AQUI');
 ```
 
-Copie o hash para `ADMIN_PASS_HASH` no `config.php`.
+Estrutura final no servidor:
 
-Sem SSH: rode `gerar-senha.php` **na sua máquina** (`http://localhost/.../admin/gerar-senha.php`)
-— ele só responde em localhost. Depois **apague o `gerar-senha.php`** antes de
-subir, ou não o envie.
+```
+/home/uXXXXXX/
+  config.php              ← aqui, FORA do public_html
+  public_html/            ← o repositório é publicado aqui
+    index.php  .htaccess  assets/  admin/  inc/  deploy/  ...
+```
+
+Como `config.php` está fora do `public_html` e fora do Git, ele **sobrevive**
+a todos os deploys e nunca fica acessível pelo navegador.
+
+### 4. Gerar a senha do painel
+No seu PC (ou no SSH da Hostinger):
+
+```
+php -r "echo password_hash('SUA_SENHA', PASSWORD_DEFAULT), PHP_EOL;"
+```
+
+Cole o resultado em `ADMIN_PASS_HASH` no `config.php`.
+(O `admin/gerar-senha.php` também gera, mas só responde em `localhost`.)
 
 ### 5. Testar
 - Site: `https://marcusmoreira.com.br`
 - Painel: `https://marcusmoreira.com.br/admin/login.php`
 
 ## Como cadastrar um novo projeto
-1. Suba o site do projeto no subdomínio correspondente, como você já faz.
-2. Entre no painel (`/admin`) → **+ novo projeto**.
-3. Preencha subdomínio, link, tipo, ano, descrição curta, propósito e as
-   tecnologias. Marque "Visível no site público" e salve.
-4. O projeto aparece automaticamente na página principal.
-
-Para tirar um projeto do ar sem apagá-lo, use o botão **ativo/inativo** na lista.
+Painel (`/admin`) → **+ novo projeto**. Preencha subdomínio, link, tipo, ano,
+descrição, propósito e tecnologias. Marque “Visível no site público” e salve —
+o projeto aparece na home automaticamente. O botão **ativo/inativo** esconde
+sem apagar.
 
 ## Segurança
-
-- Senha do painel guardada como hash (`password_hash`), nunca em texto puro.
-- `config.php` fora da pasta pública e fora do Git.
-- Proteção CSRF em todos os formulários do painel.
-- Limite de 5 tentativas de login por IP a cada 15 minutos.
+- Senha do painel como hash (`password_hash`), nunca em texto puro.
+- `config.php` fora da web e fora do Git.
+- CSRF em todos os formulários do painel; limite de 5 logins por IP / 15 min.
 - Sessão com cookie `HttpOnly` + `SameSite=Lax` (+ `Secure` sob HTTPS).
-- Headers de segurança (CSP, X-Frame-Options, nosniff, HSTS sob HTTPS).
-- Em `APP_ENV = producao` os erros vão para o log, não para a tela.
-- `FORCE_HTTPS = true` redireciona http → https automaticamente.
-- Ative o SSL grátis da Hostinger no domínio principal e em cada subdomínio.
+- Headers de segurança (CSP, X-Frame-Options, nosniff) e HSTS sob HTTPS.
+- `.htaccess` bloqueia `.git/`, `config.php`, `*.sql`, `*.md`.
+- Em `APP_ENV = producao` os erros vão para o log, não para a tela; `FORCE_HTTPS`
+  redireciona http → https.

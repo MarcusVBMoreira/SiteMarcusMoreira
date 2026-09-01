@@ -1,10 +1,11 @@
 <?php
-// RENOMEIE este arquivo para "config.php" antes de subir para o servidor.
-// Ele deve ficar FORA da pasta public_html (na raiz da conta Hostinger),
-// assim ninguém consegue acessá-lo pelo navegador.
+// COPIE este arquivo como "config.php".
+//   - Produção (Hostinger): um nível ACIMA do public_html (raiz da conta).
+//   - Local (XAMPP): na raiz do projeto.
+// O bootstrap.php procura nos dois lugares. Veja o README.
 //
 // Só define constantes. A lógica de conexão e segurança fica em
-// public_html/inc/bootstrap.php (esse sim é versionado).
+// inc/bootstrap.php (esse sim é versionado).
 
 // --- Ambiente ---------------------------------------------------------------
 // 'producao' no servidor  |  'local' na sua máquina (XAMPP).
@@ -18,9 +19,8 @@ define('DB_USER', 'u000000000_admin');
 define('DB_PASS', 'sua_senha_do_banco_aqui');
 
 // --- Login do painel administrativo ---------------------------------------
-define('ADMIN_USER', 'marcus');
-// Gere o hash com public_html/admin/gerar-senha.php (só funciona em localhost)
-// e APAGUE aquele arquivo depois de usar.
+define('ADMIN_USER', 'MarcusMoreira');
+// Gere o hash com:  php -r "echo password_hash('SUA_SENHA', PASSWORD_DEFAULT);"
 define('ADMIN_PASS_HASH', 'COLE_AQUI_O_HASH_GERADO');
 
 // --- Força HTTPS (recomendado em produção; deixe false no XAMPP) -----------

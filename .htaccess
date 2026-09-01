@@ -1,10 +1,24 @@
-# A raiz do projeto não deve ser servida pela web.
-# Na Hostinger ela fica fora do public_html; no XAMPP isto bloqueia o acesso
-# direto a config.php, database.sql, .git/ etc.
+# Raiz pública do site (= public_html da Hostinger).
 <IfModule mod_authz_core.c>
-  Require all denied
+  Require all granted
 </IfModule>
-<IfModule !mod_authz_core.c>
-  Order deny,allow
-  Deny from all
-</IfModule>
+
+Options -Indexes
+DirectoryIndex index.php
+
+# Bloqueia o repositório Git, se ele acabar dentro do public_html.
+RedirectMatch 404 (?i)/\.git(/|$)
+
+# Bloqueia config, dumps de banco, docs e outros arquivos sensíveis.
+<FilesMatch "(^\.|^config\.php$|\.(sql|log|md|dist|example\.php)$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Os headers de segurança são enviados pelo PHP (inc/bootstrap.php).
+
+ErrorDocument 403 "Acesso negado."
