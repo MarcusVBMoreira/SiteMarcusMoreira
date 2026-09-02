@@ -91,8 +91,8 @@ $projetos = db()
       <div class="records">
         <div class="record"><span class="rtype">MX</span><span class="rname">email</span><a class="rval" href="mailto:contato@marcusmoreira.com.br">contato@marcusmoreira.com.br</a></div>
         <div class="record"><span class="rtype">MX</span><span class="rname">email alt</span><a class="rval" href="mailto:marcus.moreira@gmail.com">marcus.moreira@gmail.com</a></div>
-        <div class="record"><span class="rtype">TXT</span><span class="rname">github</span><a class="rval" href="#" target="_blank" rel="noopener noreferrer">github.com/marcusmoreira</a></div>
-        <div class="record"><span class="rtype">TXT</span><span class="rname">linkedin</span><a class="rval" href="#" target="_blank" rel="noopener noreferrer">linkedin.com/in/marcusmoreira</a></div>
+        <div class="record"><span class="rtype">TXT</span><span class="rname">github</span><a class="rval" href="https://github.com/MarcusVBMoreira" target="_blank" rel="noopener noreferrer">github.com/MarcusVBMoreira</a></div>
+        <div class="record"><span class="rtype">TXT</span><span class="rname">linkedin</span><a class="rval" href="https://www.linkedin.com/in/marcusvbmoreira/" target="_blank" rel="noopener noreferrer">linkedin.com/in/marcusvbmoreira</a></div>
         <div class="record"><span class="rtype">TTL</span><span class="rname">resposta</span><span class="rval">geralmente em até 24h</span></div>
       </div>
     </div>
